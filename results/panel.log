@@ -1,0 +1,10 @@
+primary 0.69 (344, 128, 2, 36) range 0.0 1.0000000000000013
+width 1 min gain -7.771561172376096e-16 max 6.661338147750939e-16 decreases below -1e-12 0
+width 2 min gain -7.771561172376096e-16 max 0.08966195386766584 decreases below -1e-12 0
+width 3 min gain -1.9984014443252818e-15 max 0.12435193554637747 decreases below -1e-12 0
+width 4 min gain -1.7763568394002505e-15 max 0.14236682038094295 decreases below -1e-12 0
+width 5 min gain -1.5543122344752192e-15 max 0.15460393774205994 decreases below -1e-12 0
+width 6 min gain -1.5543122344752192e-15 max 0.16083018820180173 decreases below -1e-12 0
+width 7 min gain -1.5543122344752192e-15 max 0.167873034558367 decreases below -1e-12 0
+width 8 min gain -1.4432899320127035e-15 max 0.1719483896978251 decreases below -1e-12 0
+max absolute change across grid 1.3322676295501878e-15

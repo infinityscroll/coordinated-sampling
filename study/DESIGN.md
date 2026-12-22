@@ -1,0 +1,15 @@
+# Can the coupling alone save target calls?
+
+22 December 2026. Private prospective analysis on previously inspected model scores. The proof predicts weak improvement. Sizes are unknown for these comparisons. No eligibility claim, test of statistical significance or acceptance threshold is planned.
+
+## What changes
+
+Compare Algorithm 2 of Rowan, Phan and Khisti (GLS, active rows) to the unmodified *mathematical rule* of Liu et al. Algorithm 7 (Poisson arrivals, MPFR). Only compare identical drafters at a common prefix. Keep multiplicities in both. Each method sees exactly the same target and draft laws. Both use independent proposal paths with replacement as their marginal proposal law. Emit one target draw even on a miss, and add a bonus token after all levels match, unless at horizon. Exclude the independently identified redraw issue in the public code from all comparisons between algorithms.
+
+## Primary endpoint
+
+Use the existing fixed target-only Qwen3-4B trajectories with the Qwen3-0.6B draft restricted to its top 100, temperature one, 344 prompts and 128 positions per prompt, including terminations as ordinary positions. SHA-256 of sequences.npz is 5fd0112d58f61d3523ef7d60a04f49888b79a331187ec305dad9e1b64b94072f. Keep the whole remaining target mass outside that support. At each position condition on the token actually emitted. Integrate over all possible surviving draft counts, including zeros, given this token. Compute expected number of rounds for four candidates and four levels over 128 positions. One round = one batched target call, irrespective of branch duplication. Report the equally weighted mean of the three dataset means (164 HumanEval, 100 GSM8K, 80 MT-Bench), both levels, difference and relative call saving. Report a descriptive paired 95% percentile interval using 10,000 prompt resamples within sets, NumPy PCG64 22122026. No hardware inference or wall-clock speedup implied. One target path per prompt. Also report K = 2, 8 and depth 1, 2 as sensitivity checks and look for violations of tail order at every step. Track failed or ambiguous rows rather than skipping them.
+
+## Speech and separate implementation checks
+
+Evaluate one-step hit probabilities on all 198 Whisper tiny.en to small.en next-token predictions in heldout.npz (SHA-256 43fee5b16652fe8b76147ea2b336d103b15ef33a3b3a57b59be5157c44b16fbb) from 33 LibriSpeech speakers. Temperature one. Primary width four. Compare both iid couplings and, separately, top-k with the same clocks. Include the mass of the full published target vocabulary. Exact rational examples, a second derivation or direct simulation, and sensitivity to numerical precision should accompany floating estimates. Time a separate implementation of the Poisson proposal generator against direct materialization and a competitive baseline, verify that its emitted proposals are iid (including duplicates), and track candidate generation separately from token throughput. Keep speech audio, logits and model weights local. Each benchmark describes this hardware and these inputs only.

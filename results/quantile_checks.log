@@ -1,0 +1,9 @@
+equal coin 011,100 before [0 0] after [16456 16386] intended 16384
+[1, 1] [1, 1] 3 MPFR 1.0 gamma 1.0 observed 1.0 max |z| 1.67
+[1, 1] [9, 1] 2 MPFR 0.68 gamma 0.68987478 observed 0.690651 max |z| 1.674
+[1, 1] [9, 1] 4 MPFR 0.7952 gamma 0.8297395 observed 0.828293 max |z| 1.778
+[1, 1] [1, 0] 3 MPFR 0.5 gamma 0.5 observed 0.500908 max |z| 0.657
+[1, 0, 1] [1, 1, 0] 2 MPFR 0.44444444 gamma 0.44444444 observed 0.44545 max |z| 1.24
+[2, 2, 1] [1, 8, 2] 4 MPFR 0.8560523 gamma 0.88695024 observed 0.885933 max |z| 2.639
+[15, 1, 1, 2, 0] [1, 8, 3, 4, 4] 3 MPFR 0.34990165 gamma 0.35217373 observed 0.351807 max |z| 3.048
+[9, 1] [1, 5] 6 MPFR 0.73661198 gamma 0.75770226 observed 0.756294 max |z| 2.956

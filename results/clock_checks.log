@@ -1,0 +1,6 @@
+independent incremental cases 2422
+inverted dense path cases 4800
+draw max binomial deviations [2.467, 2.063, 2.82, 2.939, 2.556]
+compact max binomial deviations [2.6, 1.625, 2.41, 2.487, 3.128]
+dense max binomial deviations [2.02, 2.008, 2.41, 2.597, 2.774]
+all checks passed

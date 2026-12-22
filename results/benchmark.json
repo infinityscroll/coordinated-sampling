@@ -1,0 +1,15 @@
+{
+  "data": "Whisper tiny.en",
+  "device": "CPU",
+  "machine": "arm64",
+  "os": "Darwin",
+  "python": "3.13.7",
+  "torch": "2.9.1",
+  "intraop": 1,
+  "dtype": "torch.float32",
+  "passes": 3,
+  "shape": [
+    198,
+    51864
+  ]
+}

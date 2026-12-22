@@ -1,0 +1,387 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,tgpagella}
+\usepackage[scale=.92]{tgheros}
+\usepackage[letterpaper,textwidth=6.27in,textheight=8.93in,top=1.04in,headheight=24pt,headsep=17pt,footskip=30pt]{geometry}
+\usepackage{amsmath,amssymb,mathtools,graphicx,booktabs,fancyhdr,microtype,xcolor}
+\usepackage[hyphens]{url}
+\usepackage[colorlinks,allcolors=link,pdfauthor={},pdftitle={Coordinated sampling with a fixed number of draws},pdfsubject={Multinomial coupling and speculative decoding}]{hyperref}
+\definecolor{ink}{HTML}{172B37}
+\definecolor{teal}{HTML}{006B61}
+\definecolor{slate}{HTML}{465F6B}
+\definecolor{link}{HTML}{00665D}
+\definecolor{rulecol}{HTML}{B5CBCB}
+\definecolor{soft}{HTML}{EAF4F2}
+\color{ink}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5.4pt plus .3pt minus .3pt}
+\setlength{\abovedisplayskip}{5pt}
+\setlength{\belowdisplayskip}{5pt}
+\setlength{\abovedisplayshortskip}{4pt}
+\setlength{\belowdisplayshortskip}{5pt}
+\newcommand{\smallhead}{\sffamily\fontsize{8.3}{10}\selectfont\bfseries\color{slate}}
+\newcommand{\topic}{Problem and results}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{{\smallhead\textcolor{teal}{COORDINATED SAMPLING}\quad/\quad RESEARCH NOTE}}
+\fancyhead[R]{{\smallhead \topic}}
+\fancyfoot[L]{{\smallhead Research draft\quad/\quad 22 December 2026\quad/\quad Awaiting independent review}}
+\fancyfoot[R]{{\sffamily\bfseries\textcolor{teal}{\thepage}}}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{rulecol}\leaders\hrule height .6pt\hfill}}
+\newcommand{\page}[2]{\clearpage\renewcommand{\topic}{#1}\phantomsection
+ {\sffamily\bfseries\color{ink}\fontsize{19.8}{23.5}\selectfont #2\par}\vspace{2pt}}
+\newcommand{\sect}[1]{\par\vspace{3pt}{\sffamily\bfseries\color{teal}\fontsize{12.4}{15}\selectfont#1\par}\nopagebreak}
+\newcommand{\key}[1]{\textcolor{teal}{\sffamily\bfseries #1.}\enspace}
+\newcommand{\fine}[1]{{\sffamily\color{slate}\fontsize{9}{11.2}\selectfont #1\par}}
+\newcommand{\band}[1]{\par\begingroup\setlength{\fboxsep}{9pt}\colorbox{soft}{\parbox{\dimexpr\linewidth-18pt\relax}{#1}}\par\endgroup}
+\newcommand{\E}{\mathbb E}
+\newcommand{\pr}{\mathbb P}
+\newcommand{\pois}{\mathrm{Pois}}
+\newcommand{\Exp}{\mathrm{Exp}}
+\newcommand{\G}{G_{k,\ell}}
+\newcommand{\ii}{\mathrm i}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\qed}{}
+\newcommand{\ar}[2]{\href{https://arxiv.org/abs/#1}{#2}}
+\newcommand{\tbl}{\sffamily\fontsize{9.6}{12.1}\selectfont\renewcommand{\arraystretch}{1.17}\setlength{\tabcolsep}{4pt}}
+\raggedbottom
+\begin{document}
+
+{\sffamily\bfseries\fontsize{26}{30}\selectfont Coordinated sampling with\\a fixed number of draws\par}
+{\sffamily\color{slate}\large Shared randomness, multinomial counts and speculative decoding\par}
+
+Two systems sample from different distributions on the same labels. They share a source of randomness. Each sees only its own probabilities. How many draws can they guarantee to have in common if each sample must consist of independent draws with replacement?
+
+\key{Result} We give a sharp worst-case curve for expected overlap, counting repeated labels. The result allows unequal sample sizes and any finite vocabulary. For two batches of size $k$ the best uniform fraction of the centralized optimum is
+\[
+                    1-\binom{2k}{k}4^{-k}.
+\]
+For example, at $k=16$ this guarantees at least $86.00\%$ of the best expected overlap attainable with access to both distributions. The guarantee improves when the input distributions are known to overlap more.
+
+\vspace{3pt}\includegraphics[width=\linewidth]{frontier.pdf}
+\fine{\textbf{Figure 1.} The horizontal coordinate is $\sum_i\min(p_i,q_i)$. The curves give the sharp worst-case fraction under a lower bound on this coordinate. The left endpoints are limits.}
+
+\sect{A construction using one random number per label}
+Use the same quantile of every gamma arrival time for a given label. Take the earliest arrivals across labels, keeping duplicates. Their counts are exactly multinomial. A uniform shuffle gives an ordered independent sample. This choice maximizes simultaneous count tails within a class of independent label processes. A separate converse bounds \emph{all} local strategies, including those outside this class.
+
+\sect{An application to language and speech models}
+When one system draws a single target token, overlap means a draft hit. We derive a sharp bound against centralized verification and show how an ordering of survivor counts extends to entire requests. On 344 recorded Qwen trajectories the estimated number of target calls fell by $1.37\%$ against active-row sampling and $0.68\%$ against a Poisson baseline. These are conditional model calculations. Hardware latency and production adoption remain unmeasured.
+
+\page{Construction}{1\quad Sampling with one quantile per label}
+The vocabulary is finite. Device $d$ has probabilities $p_{di}$ and needs $k_d\ge1$ draws. For every label $i$ draw a shared $U_i$ uniformly on $(0,1)$, independently across labels. Let $Q_m(x)=e^{-x}\sum_{h=0}^{m-1}x^h/h!$, the survival function of a unit-rate gamma variable of integer shape $m$. Define the $m$th time for that label by
+\begin{equation}
+      T_{di,m}=Q_m^{-1}(U_i)/p_{di}.
+\end{equation}
+Zero probabilities give infinite times and are omitted. Each device takes its $k_d$ earliest events. Denote the resulting count of label $i$ by $N_{di}$. For one draw this is the usual exponential race, since $Q_1^{-1}(U_i)=-\log U_i$.
+
+\includegraphics[width=\linewidth]{clock-order.pdf}
+\fine{\textbf{Figure 2.} Two labels of equal weight. Only the first three events contribute. The numbers above or below the dots indicate copy number. A common time scale is suppressed.}
+
+\key{Lemma 1} More generally take mutually independent blocks, one per label. Within a block allow any dependence across devices and copies, requiring strictly increasing times on each device and the gamma marginals in (1). Each count vector is multinomial with parameters $(k_d,p_d)$.
+
+\textbf{Proof.} Fix a device. At a fixed time $t$, the count of label $j$ has the $\pois(p_jt)$ law, since its $m$th arrival has the required gamma CDF. Counts for different labels are independent at $t$. For counts $n$ summing to $k$, split according to the label $i$ of the last selected arrival. Conditional on the time of its $n_i$th event, every other label must have its specified count. The probability is
+\[
+ \sum_{i:n_i>0}\int_0^\infty
+  \frac{p_i^{n_i} t^{n_i-1}}{(n_i-1)!}\,e^{-t}
+  \prod_{j\ne i}\frac{(p_j t)^{n_j}}{n_j!}\,dt
+  = \frac{k!}{\prod_j n_j!}\prod_j p_j^{n_j}.
+\]
+There are almost surely no ties between positive-rate labels. The argument uses no assumption on increments within a label. \qed
+
+\band{\key{Order matters} For two equally likely labels, if A arrives first in (1), its second copy precedes the second B. Thus ABB is impossible in time order. A uniform independent permutation of the selected marks restores the iid law, since the counts are multinomial. Algorithms using only counts require no shuffle.}
+
+\key{Example} With $p=(0.5,0.5)$, $q=(0.9,0.1)$ and four drafts, a target token lies in the list with probability $79.52\%$ for the Poisson race and about $82.97\%$ for (1). The best centralized value is $84.39\%$. All three methods have the same marginal count distribution.
+
+\page{Optimality}{2\quad Which choices of clocks are best?}
+\key{Theorem 1} In the class of Lemma 1, the choice (1) simultaneously maximizes
+\[
+               \pr\{N_{di}\ge m_d \text{ for every } d\}
+\]
+for every label $i$ and all $1\le m_d\le k_d$. In particular it maximizes expected common counts, with arbitrary nonnegative label weights, within this class.
+
+\textbf{Proof.} Fix all blocks except label $j$. If $j=i$, each constraint asks that a particular arrival of $i$ precede a fixed order statistic of all other labels. These are lower intervals in the arrival times. If $j\ne i$, consider the fixed time of copy $m_d$ of $i$ at device $d$. Let $b_d$ be the number of earlier events outside $i,j$. The requested count requires at most $k_d-m_d-b_d$ earlier events of $j$. A negative allowance makes the event impossible. Otherwise each constraint asks that a particular arrival of $j$ exceed a fixed time.
+
+In both cases, the intersection has probability at most the smallest individual probability. Using a shared quantile attains that bound because all the intervals have the same orientation. The replacement preserves the marginal laws and block independence. Applying it one block at a time proves the assertion. Summing equal-threshold probabilities counts the expected minimum. \qed
+
+\sect{The unrestricted question}
+Take two devices with distributions $p,q$, lengths $k,\ell$ and count vectors $N,M$. A local strategy uses its own law and shared randomness. We allow additional private randomness, and require the iid output law on each side. Define
+\[
+ H=\E\sum_i\min(N_i,M_i),\qquad a=\sum_i\min(kp_i,\ell q_i).
+\]
+Write $A$ for the best $H$ under \emph{any} joint construction of the two samples. Then $H\le A\le a$. If $k=\ell$, pairing each draw by maximal coupling attains $A=a$. For unequal sizes the two upper bounds can differ.
+
+\key{Theorem 2} For inputs promised to satisfy $a\ge b$, $0\le b\le\min(k,\ell)$, the best uniform lower bound on $H$ over all finite alphabets and all local strategies is
+\begin{equation}
+ \G(b)=b\int_0^\infty \pr\{C+X<k,\ C+Z<\ell\}\,dt,
+\end{equation}
+where $C,X,Z$ are independent Poisson variables with means $bt,(k-b)t,(\ell-b)t$. Both the shared Poisson process below and (1) attain this guarantee. The upper bound permits strategies that know the promise and the vocabulary size.
+
+\fine{The promise is a lower bound on scaled overlap. For example, at equal sizes it specifies an upper bound on total variation. The theorem makes no claim about protocols tailored to a single known pair.}
+
+\key{A second implication} In Theorem 1, summing joint tails across two possibly different thresholds gives $\E[N_i M_i]$. Because the marginal second moments are fixed, (1) also minimizes expected squared distance between count vectors within the stated class.
+
+\page{The minimax curve}{3\quad Proof of the overlap guarantee}
+
+\sect{A construction for every pair}
+Share one independent unit-rate Poisson process per label. Device one divides its event times by $p_i$ and takes the first $k$ points across all labels. Device two divides by $q_i$ and takes the first $\ell$. The ordered marks on each side are iid. Every shared copy of $i$ is the same point of its base process, since each device takes a prefix.
+
+For $w_i=\min(kp_i,\ell q_i)>0$, insert a point at time $w_i t$ in the $i$ process. Its eligibility on the two devices depends on earlier events of every $j$ up to the respective base times
+\[
+          p_j w_i t/p_i\le k p_jt,\qquad q_j w_i t/q_i\le\ell q_jt.
+\]
+Enlarging these intervals only makes qualification harder. The enlarged counts split into independent common and exclusive parts, with means $at,(k-a)t,(\ell-a)t$. Integrating the insertion probability against $w_i\,dt$ and summing over $i$ gives $H\ge\G(a)$ by the Poisson insertion formula. Equivalently, condition on exactly one arrival in a short interval, count the other points, and pass to the limit. The inserted point itself is excluded.
+
+The joint lower tail in (2) is nondecreasing with $a$. Differentiate the probability generating function
+$\exp(t[k(z-1)+\ell(w-1)+a(z-1)(w-1)])$ and sum the coefficients over the rectangle $[0,k-1]\times[0,\ell-1]$. The derivative is $t\pr(C+X=k-1,C+Z=\ell-1)\ge0$. Hence $H\ge\G(a)\ge\G(b)$. Theorem 1 transfers this guarantee to (1).
+
+\sect{A bound on every local strategy}
+Fix $0<b<b'<\min(k,\ell)$. Take two independent uniform subsets of $[n]$ of sizes $k h$ and $\ell h$, with $h/n\to b'/(k\ell)$. Use the uniform law on each subset. Now $a$ is the size of their intersection divided by $h$, which converges in probability to $b'$ by the hypergeometric variance. Almost every pair satisfies the promise as $n$ grows.
+
+The expected contribution of repeated labels beyond distinct overlap is at most $\binom{k}{2}/(kh)$ on each promised pair. Fix all random tapes. The sets of distinct output labels are functions of the respective inputs alone. Their expected intersection size over these independent inputs is the dot product of their inclusion vectors. Each vector is weakly majorized by that of the first $k$ or $\ell$ members in a fixed common order. Indeed, the sum on any $r$ coordinates cannot exceed the expected minimum of the list length and the number of input members there. The first-$k$ rule reaches all these bounds on initial segments.
+
+To make the majorization explicit, let $I$ denote a random input subset on the first side. For any $R\subseteq [n]$ of size $r$ the sum of inclusion probabilities on $R$ is at most
+\[
+      \E\min(k,|I\cap R|)
+       = \sum_{j=1}^{k} \pr\{|I\cap [r]|\ge j\}.
+\]
+The right side depends only on $r$. Thus it bounds the sum of the $r$ largest coordinates even when their locations depend on the chosen tape. The same reasoning applies on the other side.
+
+\page{Sharpness}{4\quad Why a common order gives the limit}
+Sort both inclusion vectors in decreasing order, using the rearrangement inequality. Apply partial summation first against one decreasing vector and then against the other to replace the two vectors by the common-order upper bounds. This bounds their dot product by the expected overlap of the first-$k$ and first-$\ell$ subsets in one order. This reasoning also covers strategies defined only on promised pairs. Each input set has at least one admissible partner for large $n$, so support and size restrictions still apply after fixing a random tape outside a null set.
+
+On these uniform inputs the Poisson construction attains $\G(a)$ on each pair. All time enlargements in the proof are equalities on common labels. The order of first arrivals is a uniform ordering of the universe. Its distinct selections agree with the common-order rule unless a device repeats a label, an event of probability $O(1/h)$. Since the input sets are exchangeable, averaging over this ordering gives the same overlap as a fixed order.
+
+The resulting upper bound tends to $\G(b')$. Conditioning on the promise changes an expectation of a bounded variable by $o(1)$. Some promised pair therefore has expected overlap at most $\G(b')+o(1)$. Send $b'$ down to $b$. At $b=\min(k,\ell)$ take $n=\max(k,\ell)h$, so one input is always the full universe. At zero take disjoint supports. This finishes the converse. \qed
+
+\sect{Computing the guarantee}
+Let $V_{ij}$ be the expected time for either enlarged count to hit its threshold when $i,j$ arrivals remain. With $V_{0j}=V_{i0}=0$, conditioning on the next point gives
+\[
+ V_{ij}=\frac{1+bV_{i-1,j-1}+(k-b)V_{i-1,j}+(\ell-b)V_{i,j-1}}{k+\ell-b},
+ \qquad \G(b)=b V_{k\ell}.
+\]
+The ratio $\G(b)/b$ is nondecreasing. At zero its limit is $\E\min(S_k/k,S'_\ell/\ell)$ for independent unit-rate gamma variables of the indicated shapes. At $k=\ell$ use the independent sum and ratio of two gamma variables. With $B\sim\mathrm{Beta}(k,k)$ this gives
+\[
+ 2\E\min(B,1-B)=1-\E|2B-1|=1-\binom{2k}{k}4^{-k}.
+\]
+For the last identity, integrate the derivative of $x^k(1-x)^k$ up to $1/2$. Since $A=a$ for equal sizes, the sharp worst-case fraction of the centralized optimum follows by taking $b$ arbitrarily small.
+
+\band{\key{One target and $k$ drafts} Replacing the lengths by $1,k$ gives $G_{1,k}(b)=b[1-((k-b)/(k+1-b))^k]$. For a specified \emph{central optimum} $A$, a sharper comparison is possible.}
+
+\sect{Unequal lists}
+The ratio limit is sharp relative to $A$ for unequal lengths as well. For the uniform-set examples, the chances of meeting the intersection are $1-(1-a/k)^k$ and $1-(1-a/\ell)^\ell$. Couple these two indicator events maximally and share the first intersection label when both occur. It is uniform on the intersection on each side. This gives $A\ge a-O(a^2)$ for small $a$. Apply the converse as the promise $b$ decreases to zero. In particular, the optimal uniform fraction for one target and $k$ iid drafts is $1-(k/(k+1))^k$.
+
+\page{One target token}{5\quad A sharp bound against central verification}
+Take a target $Y\sim p$ and a list with law $q^{\otimes k}$. A hit means $Y$ occurs in the list. Let $A$ be the maximum hit probability for a verifier allowed both laws and put $\delta=1-A$. Denote by $H_P,H_Q$ the hit probabilities of the shared Poisson and shared quantile constructions. Both give the target by the same exponential race.
+\begin{equation}
+ \boxed{\quad H_Q\ge H_P\ge L_k(A):=\int_\delta^1
+ \left[1-\left(\frac{\delta+(k-1)t}{1+\delta+(k-1)t}\right)^k\right]dt.\quad}
+\end{equation}
+\key{Theorem 3} The lower bound (3) is sharp at every $A\in[0,1]$ for each of these two constructions over finite alphabets of unrestricted size.
+
+\textbf{Proof.} Put $r_i=p_i/q_i$ on positive proposal mass, $D(x)=\sum_i(xq_i-p_i)_+$ and $F(v)=1-(v/(1+v))^k$. Under shared Poisson sampling, conditional on $Y=i$ and target time $t$, the first $i$ appears at proposal time $r_i t$. Other labels have independent Poisson increments beyond their target thresholds $p_jt$. The number of earlier proposals is $\pois(tD(r_i))$. Mixing over $t\sim\Exp(1)$ gives
+\begin{equation}
+          H_P=\sum_{i:q_i>0} q_i r_i F(D(r_i)).
+\end{equation}
+A target-only label never hits. The first inequality of (3) follows from Theorem 1.
+
+For any set $S$, all $k$ drafts fall in $S$ with probability $q(S)^k$. A central verifier must then either emit a member of $S$ or miss. Hence $p(S)\ge(q(S)^k-\delta)_+$ and
+\[
+ D(x)=\max_S[xq(S)-p(S)]\ \le\ D_*(x):=\max_{0\le u\le1}[xu-(u^k-\delta)_+].
+\]
+Let $R$ have law $r_i$ with weights $q_i$ and let $R_*=h(U)$ for uniform $U$ on $[0,1]$, where $h(u)=ku^{k-1}\one_{\{u^k>\delta\}}$. Integration of this nondecreasing function gives $\int_0^u h(v)\,dv=(u^k-\delta)_+$. Thus $D_*(x)=\E(x-R_*)_+$ and
+\[
+        \E\min(R,x)=x-D(x)\ \ge\ x-D_*(x)=\E\min(R_*,x).
+\]
+Consequently $\E f(R)\ge\E f(R_*)$ for every increasing concave $f$ on $[0,\infty)$ with $f(0)=0$. One can verify this first for piecewise linear $f$ by nonnegative sums of truncated lines, then approximate on the bounded supports.
+
+\band{\key{Two benchmarks} At $k=4$ the best uniform fraction is $59.04\%$. When the central optimum is one, the sharp guarantee for these two rules rises to $86.40\%$. A uniform fraction describes the hardest ratio over all inputs, including those with very small optimal hit probability.}
+
+\page{Sharpness at fixed central optimum}{6\quad Equality in the limit}
+Here $f(x)=x F(D_*(x))$ has the required shape. For clarity write $D_*=v$, $z=v/(1+v)$ and $w=-F'(v)=k v^{k-1}/(1+v)^{k+1}$. The function $v$ is convex and nondecreasing. The maximizing slope in its definition gives $xv'\le v+1$. Thus
+\[
+ f'=F(v)-xv'w\ge1-z^k-kz^{k-1}(1-z)\ge0.
+\]
+On a smooth piece with $v>0$ we have
+\[
+ -f''=w\left[2v'+xv''+x(v')^2\frac{k-1-2v}{v(1+v)}\right]\ge0.
+\]
+Indeed, if the fraction is negative, the bracket is at least $xv''+(k-1)v'/v$. At upward jumps of $v'$ the derivative of $f$ can only decrease. The zero piece is linear. The pieces meet continuously, proving concavity.
+
+By (4), monotonicity of $F$ and the truncated-line inequality,
+\[
+ H_P\ge\E f(R)\ge\E f(R_*)=
+ \int_{\delta^{1/k}}^1 ku^{k-1}F\!\left(\delta+(k-1)u^k\right)\,du .
+\]
+The last equality uses $D_*(h(u))=uh(u)-(u^k-\delta)$ above the cutoff. Substitute $t=u^k$ to obtain (3).
+
+\sect{A family attaining the lower boundary}
+Take $q$ uniform on $n$ cells. Give the target an extra label of mass $\delta$ absent from the draft, and in cell $j=1,\ldots,n$ set
+\[
+ p_j=\big[(j/n)^k-\delta\big]_+-\big[((j-1)/n)^k-\delta\big]_+.
+\]
+To couple centrally, draw $k$ independent uniform points on $[0,1]$ and use their cells as proposals. For their maximum $W$, output the extra label if $W^k\le\delta$, otherwise its cell. This realizes the stated target and hits with probability $1-\delta$, the largest possible value.
+
+The cell ratios $np_j$ are averages of $h$ on the cells, converging almost everywhere and in mean to $h$. Their corresponding $D$ functions converge uniformly, since positive part is 1-Lipschitz. Formula (4) therefore tends to $L_k(A)$. With common first clocks the quantile and Poisson lists contain the same labels unless at least one has a repeat, of probability at most $k(k-1)/n$. This gives the same limit for both. \qed
+
+\fine{\textbf{Example.} For $A=1$ and $k=4$, the bound is approximately $0.864017$. The construction with $n=8,32,128$ gives Poisson hit rates $0.869748,0.864375,0.864040$.}
+
+\sect{Coarsening labels}
+The proof also shows that a common stochastic map on labels cannot reduce $H_P$ when recomputed from the mapped laws. Indeed $D$ can only decrease by convexity of positive part. Use the original $D$ in the increasing concave function $xF(D(x))$ and repeat the truncated-line comparison. This concerns one application of the sampler to the new distributions.
+
+\page{From one token to a request}{7\quad Which verifier needs fewer calls?}
+\key{Active-row rule} At a common prefix take $b$ independent rows of exponential clocks. In each row the proposal minimizes $E_i/q_i$. The target minimizes $E_i/p_i$ over all labels and all rows. This is the active-row sampling rule of Rowan, Phan and Khisti [5]. Retain all rows matching the target. Compare it with the Poisson rule of Liu et al.\ [6], which keeps the first $b$ proposals of one marked Poisson stream, and with (1).
+
+\key{Theorem 4} For every target label of positive mass and every count threshold, conditional on that target the probability of retaining at least that many copies is ordered
+\[
+     \text{shared quantile}\ \ge\ \text{shared Poisson}\ \ge\ \text{active rows}.
+\]
+With an unpruned tree of identical drafters, the number of calls for a fixed target transcript is stochastically ordered in the opposite direction.
+
+\textbf{Proof.} The first inequality follows from Theorem 1 with one target draw. For the second, color each base Poisson point independently and uniformly with one of $b$ row indices. Each row is then a process with all rates divided by $b$, which leaves its winners unchanged. Taking the first point of each color in draft time gives the active-row list, and the global target winner is unchanged.
+
+Condition on the merged proposal times $t_j$, colors, and any target-only clocks. Marks $X_j$ are still iid $q$. The target minimizes $t_jq_{X_j}/p_{X_j}$ along with the target-only competitors, taking infinite score for zero target mass. Consider the event that $Y=i$ and at least $m$ selected marks equal $i$. Replace any selected index by an earlier unselected one. Pair assignments swapping those two marks. Their weights agree. A change requires exactly one of the marks to be $i$. Moving it earlier improves its score and weakens its competitor, so the gain is at least the loss. Repetition gives the first $b$ indices. Divide by $p_i$. If $q_i=0$, the count is always zero.
+
+\sect{Coupling whole requests}
+A call starts with $k$ copies. A miss emits the verified token and ends the call. After $L$ hits a bonus token ends the call. Stop at a common horizon or target-defined end. Fresh randomness is used at every visited prefix. Each target conditional law is $p$ at that prefix, regardless of survivor count. Hence we may first fix the transcript and use one fresh uniform per position for the conditional count quantiles. Poisson and quantile counts each increase with the budget by nesting their selected prefixes.
+
+Suppose the better method starts a call at or after the other's start. If the other call is still active there, it has at most $k$ copies and no more remaining levels than a fresh call. Couple through each shared position using the ordered tails. Even a bonus position is covered, since both methods emit at least one token. The better call ends no earlier. Induction over call numbers proves the result. \qed
+
+\page{Numerical evaluation}{8\quad Fixed-model comparisons}
+\sect{Speech predictions}
+On each of 33 LibriSpeech test-other speakers, take the first six lexical predictions from one recording along a greedy Whisper small.en path. Whisper tiny.en supplies the proposals. The 198 paired score vectors were already available. Each row below averages conditional one-step hit probabilities over these positions at temperature one. The top-50 condition normalizes each model separately. All four columns use the same iid proposal law within a row.
+
+{\tbl\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrr@{}}
+\toprule
+Support & Drafts & Active rows & Poisson & Quantile & Central optimum\\
+\midrule
+Full &2&86.53\%&87.12\%&87.61\%&88.50\%\\
+Full &4&90.68\%&91.50\%&91.90\%&92.81\%\\
+Top 50 &2&87.43\%&87.95\%&88.45\%&89.24\%\\
+Top 50 &4&91.45\%&92.15\%&92.53\%&93.27\%\\
+\bottomrule
+\end{tabular*}}
+
+For four full-vocabulary proposals the improvement over Poisson was $0.40$ percentage points, closing about $31\%$ of the mean remaining gap. Four \emph{distinct} labels from the same first clocks gave $94.90\%$. This uses successive sampling, which changes the optimization problem [7]. It can exceed the central optimum for iid lists.
+
+\sect{Expected target calls on 344 prompts}
+Use one saved 128-token Qwen3-4B target trajectory per prompt. The Qwen3-0.6B draft is restricted to its 100 highest probabilities. All other target mass is kept. Both models use temperature one. End markers are ordinary positions. We fix four proposals, four levels and one batched target call per round. Conditional transition probabilities integrate over proposal randomness on each recorded trajectory.
+
+{\tbl\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrr@{}}
+\toprule
+Prompt set & Prompts & Active rows & Poisson & Quantile\\
+\midrule
+HumanEval & 164 & 31.993 & 31.787 & 31.573\\
+GSM8K & 100 & 30.205 & 30.054 & 29.862\\
+MT-Bench & 80 & 37.238 & 36.908 & 36.639\\
+\midrule
+Equal set weights & 344 & 33.146 & 32.916 & 32.691\\
+\bottomrule
+\end{tabular*}}
+
+The quantile rule used fewer expected calls on all 344 paths. The relative reductions were $1.371\%$ against active rows and $0.684\%$ against Poisson. Descriptive 95\% intervals from 10,000 within-set paired resamples were $[1.298,1.442]\%$ and $[0.647,0.721]\%$. These intervals omit variation over new target paths. This comparison was added after the original two-method experiment.
+
+\band{\key{Scope} No hardware speedup follows from these call counts. Per-call costs can vary, and the calculation excludes pruned trees, different drafters, dynamic lookahead and changes in the proposal law at call boundaries. The study tests the mathematical sampling rules.}
+
+\page{Computation}{9\quad How to compute the comparison}
+\sect{Conditioning on the next token}
+Suppose the emitted token is $i$ and its first target time is $t$. Write $E_j=-\log U_j$. We have $E_i=p_i t$ and $E_j=p_j t+\Exp(1)$ independently for $j\ne i$. Under (1), set $s=Q_m^{-1}(\exp(-p_i t))/q_i$. Other labels compete for the $k-m$ available places before this $m$th arrival. For each $j\ne i$ the conditional CDF of its count by $s$ is
+\[
+        \pr\{N_j(s)\le a\mid Y=i,t\}
+        =\min\{1,\exp(p_j t)Q_{a+1}(q_j s)\}.
+\]
+Take first differences. Multiply the resulting polynomials, discarding degrees above $k-m$, and sum the retained coefficients. Integrating against $\exp(-t)\,dt$ yields the desired count tail. For a target-only token all positive tails vanish.
+
+For $m=1$ this also explains a strict gain. At $r_i=p_i/q_i$, put $x=r_iq_jt$ and $y=p_jt$. If $x>y>0$, the conditional CDF above at $a\ge1$ is strictly greater than the Poisson CDF with mean $x-y$. Indeed the series uses $x$ where the latter uses $x-y$, with the same exponential prefactor. The probability of zero is unchanged. Repeats of a competitor become less likely to crowd out $i$.
+
+\sect{Checking the estimates}
+The Qwen replay used separate forward and backward recursions over active count and remaining depth. Their expected calls agreed to $10^{-9}$. Two quadrature grids at different resolutions changed the reported reduction against active rows by less than $0.00001$ percentage point. Some individual transitions changed more. Refinement of all 31 rows with negative tail differences below $-5\cdot10^{-12}$ removed every discrepancy above $10^{-10}$ in the predicted direction. The three most negative rows also passed separate adaptive convolution checks.
+
+For Whisper, keep the 192 largest draft weights and give the remaining labels ordinary Poisson increments. Couple on the same first clocks. A gain over this hybrid requires a repeat of a remaining label in the hybrid sample. Thus the loss is bounded by $\binom{k}{2}\sum_{\rm remaining}q_j^2$. The hit probability for a target is nonincreasing in $r_i$, so endpoints bound the effect of grouping adjacent ratios. Together the two brackets for the full vocabulary at width four span $91.9036\%$ to $91.9052\%$, before numerical integration error.
+
+\fine{The independent grid and partition changes shifted the four-draft full-vocabulary mean by less than $0.00002$ percentage point. The exact cases, first grid failures, methods and rerun instructions are distinguished in the accompanying package.}
+
+\sect{An independent scalar check}
+For the example on page 2, target label zero always hits. Write $x$ for the first base exponential of label one. Its miss requires the other exponential to lie strictly between $x$ and $9x-\log S(9x)$, where $S(u)=1+u+u^2/2+u^3/6$. Thus the unconditional miss probability is
+\[
+        \int_0^\infty e^{-x}\big[e^{-x}-e^{-9x}S(9x)\big]_+\,dx .
+\]
+This integral requires no gamma inversion. Its complement agrees with the conditional calculation to the displayed precision.
+
+\page{Batch estimates}{10\quad Estimating differences of histograms}
+A common quantile also couples two large batches. For a fixed finite support, put $z_i=\Phi^{-1}(U_i)$ with $\Phi$ the standard normal CDF. As $k\to\infty$ the count vector under (1) obeys
+\[
+        \frac{N(k)-kp}{\sqrt{k}}\ \longrightarrow\ B_p z,\qquad
+        B_p=\operatorname{diag}(\sqrt p)-p(\sqrt p)^\top
+\]
+almost surely. For fixed $0<U_i<1$ the ordinary Poisson quantile central limit theorem gives a count by time $t$ of $tp_i+\sqrt{tp_i}\,z_i+o(\sqrt t)$. This follows by sandwiching the quantile between any two neighboring normal quantiles. Sum over labels at the random $k$th arrival time $s_k\to\infty$. Then $s_k/k\to1$ and $(s_k-k)/\sqrt k\to-\sum_i\sqrt{p_i}z_i$, giving the formula. The fourth moments of the normalized binomial marginals are bounded for fixed $p$. Thus for equal budgets the limiting risk is
+\[
+       R_k=k\,\E\left\|(N-M)/k-(p-q)\right\|_2^2\longrightarrow \|B_p-B_q\|_F^2 .
+\]
+
+\sect{Constructing counts without expanding the sample}
+Use the approximation to guess nonnegative counts summing to $k$. Move one unit from the label with the latest included time to the one with the earliest excluded time whenever these times are inverted. A move removes a point outside the desired prefix and inserts one inside. At termination every included time precedes every omitted time. Only this final comparison certifies the counts. No normal approximation is used as the answer.
+
+\sect{What a stronger baseline changes}
+As a diagnostic, compare top-50 Whisper tiny.en weights at temperature one and $1.01$. At $k=65{,}536$ the estimated risk was $0.000232$ versus $0.00506$ for the best repeated one-draw coupling. But another method can also coordinate an entire batch. Sample each binomial conditional on the preceding counts using common quantiles in token-ID order. In the separate 256-replicate comparison this method gave lower risk in both rows below.
+
+{\tbl\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrr@{}}
+\toprule
+Mean risk at $k=65{,}536$ & Conditional binomial & Shared gamma & Joint order$^*$\\
+\midrule
+Temperature change & 0.000214 & 0.000232 & 0.000160\\
+Tiny.en versus small.en &0.13903 &0.14811 &0.12235\\
+\bottomrule
+\end{tabular*}}
+\fine{$^*$The last column gives the binomial procedure both sets of weights to set a common decreasing order by their sum. This requires additional information. Risk measures sampling error on a known distribution. The minimax theorem concerns overlap, a different objective.}
+
+\page{Implementation}{11\quad Proposal generation on CPU}
+Computing all $k$ times for each label is unnecessary. Keep only the smallest $\min(k,V)$ first times among the $V$ labels. A later copy of any excluded label cannot appear among the first $k$ points. In a min-heap, pop the earliest event and insert the next time of the same label. Stop after $k$ pops. For the quantile method this uses at most $k-1$ additional gamma inversions and no new clock randomness. For the ordinary Poisson process it uses $k-1$ more exponential variables. In either case the stored first values are available for the target draw.
+
+For an ordered iid list the quantile implementation also shuffles its output. If a node with multiplicity $k$ expands children with their correct multiplicities, only counts are needed. A fixed subset of the time-ordered output cannot in general substitute for the shuffled list.
+
+\sect{Matched implementations}
+Medians below include random generation and selection for batches of three proposal sets, using 198 Whisper rows, three passes and random method order. The native CPU code uses NumPy, C++17 and Boost.Math with float64 weights. Each cell is in microseconds per batch. Full support has 50,171 or 50,173 active labels.
+
+{\tbl\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrr@{}}
+\toprule
+Support & Drafts & Poisson & Quantile counts & Quantile shuffled\\
+\midrule
+Top 50 & 4 & 10.34 & 10.67 & 11.93\\
+Top 50 & 16 & 12.91 & 24.11 & 25.96\\
+Full & 4 & 1,146.25 & 1,146.63 & 1,147.92\\
+Full & 16 & 1,155.21 & 1,167.25 & 1,170.29\\
+\bottomrule
+\end{tabular*}}
+
+\sect{Why the baseline matters}
+In a separate eager PyTorch CPU run with float32 probabilities and SciPy inversion on the selected labels, the ordered quantile implementation at full support and $k=16$ took $8.45$ ms per batch. Building all $kV$ clocks in the better of two dense layouts took $126.87$ ms. A compact Poisson baseline forming only $V+(k-1)\min(k,V)$ clocks took $7.99$ ms. Avoiding the dense layout accounts for the large gain. In the native comparison above, changing the clock law added about $1.3\%$ at this width and support.
+
+These are local Apple M4 Max measurements. The two suites differ in RNG, precision, execution framework and machine state. Compare methods within a suite. The timing excludes model inference, preparation of normalized probabilities and the later target draw. No GPU benchmark was run.
+
+\fine{Across 27,360 test cases per law, the native heap orders matched full gamma inversion or an independent event loop. Numerical checks of the final count cut ran up to $10^{10}$ represented draws per histogram. All sampling claims assume exact real clocks without ties.}
+
+\page{Context and reproduction}{12\quad What the comparison covers}
+\sect{Relation to earlier work}
+For one draw, consistent sampling and correlated sampling already give the classical overlap curve [1,2]. Priority sampling with replacement also has a history [3]. The argument on page 4 uses a distribution over input sets and a common order in the spirit of [1]. Our objective counts matched copies for two fixed list lengths. The upper bound uses independent input sets and a lower bound on overlap.
+
+Drafter-invariant sampling [4], active-row lists [5] and shared Poisson sampling [6] motivate the one-token application. Equation (4) is the positive-support expression from [6, Appendix B], here obtained by conditioning and extended to missing labels. The comparisons on page 8 concern the actual count laws and whole requests. The optimal centralized benchmark follows the list-transport problem of [7,8]. For iid lists it is
+\[
+ A=1-\max_S\{q(S)^k-p(S)\}.
+\]
+To see equality, send each list's probability through its member labels to target capacities $p_i$. A minimum cut leaves all lists contained in a set $S$ on the source side. Complete the unmatched mass arbitrarily. A prefix in ascending $p_i/q_i$ suffices since $q(S)^k$ is a supremum of affine functions of $q(S)$. Distinct proposals use a different list law [7,9].
+
+\sect{Reproduction and status}
+The companion code contains exact rational checks, implementations, synthetic tests, aggregate score tables, analysis scripts and model-input digests. It omits recordings, raw model scores, prompt contents, generated text and weights. The synthetic checks run independently of those inputs. Recomputing the model panels requires the corresponding scores. These are working results awaiting external review. The literature comparisons do not establish priority.
+
+\sect{Selected sources}
+{\small\sffamily
+[1]\enspace Bavarian et al. \ar{1612.01041}{Optimality of correlated sampling strategies}. Theory of Computing, 2020.\par
+[2]\enspace Moulton and Jiang. \ar{1809.04052}{Maximally consistent sampling and the Jaccard index of probability distributions}, 2018.\par
+[3]\enspace Rivest. \ar{1808.10016}{Consistent sampling with replacement}, 2018.\par
+[4]\enspace Daliri, Musco and Suresh. \ar{2408.07978}{Coupling without communication and drafter-invariant speculative decoding}, 2024.\par
+[5]\enspace Rowan, Phan and Khisti. \ar{2506.05632}{List-level distribution coupling with applications to speculative decoding and lossy compression}. NeurIPS, 2025.\par
+[6]\enspace Liu, Wan, Gao and G\"und\"uz. \ar{2609.21858}{Watermarkable multi-draft speculative sampling via Poisson processes}, 2026. See Algorithms 6 and 7.\par
+[7]\enspace Hu et al. \ar{2502.18779v2}{Towards optimal multi-draft speculative decoding}, revised version. See the separate sampling laws on pp.\ 5--6 and acknowledgment on p.\ 11.\par
+[8]\enspace Sun et al. \ar{2310.15141}{SpecTr. Fast speculative decoding via optimal transport}, 2023.\par
+[9]\enspace Yi, Fu and Wang. \href{https://neurips.cc/virtual/2026/poster/150279}{Gumbo. Gumbel optimized high-temperature speculative sampling}. NeurIPS poster, 2026.\par
+}
+\end{document}

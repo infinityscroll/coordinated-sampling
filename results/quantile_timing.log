@@ -1,0 +1,11 @@
+720 count-vector comparisons passed
+50 2 µs [29.03 30.1  28.94 54.8  67.02] dense / shuffled 0.43 compact / shuffled 0.432
+50 4 µs [45.7  46.34 31.67 70.36 82.77] dense / shuffled 0.55 compact / shuffled 0.383
+50 8 µs [ 79.24  78.64  40.28 123.14 135.83] dense / shuffled 0.58 compact / shuffled 0.297
+50 16 µs [147.82 144.03  75.79 350.58 363.65] dense / shuffled 0.4 compact / shuffled 0.208
+50 32 µs [ 284.18  270.78  210.81 1648.03 1661.01] dense / shuffled 0.16 compact / shuffled 0.127
+full 2 µs [15829.87 15938.73  7854.94  7908.83  7956.25] dense / shuffled 1.99 compact / shuffled 0.987
+full 4 µs [31604.77 31801.46  7901.04  8005.48  8040.5 ] dense / shuffled 3.93 compact / shuffled 0.983
+full 8 µs [63149.27 63267.58  7905.81  8100.85  8116.79] dense / shuffled 7.78 compact / shuffled 0.974
+full 16 µs [126868.38 126934.17   7988.75   8373.19   8449.42] dense / shuffled 15.02 compact / shuffled 0.945
+full 32 µs [253426.21 253528.48   8147.67   9649.5    9699.92] dense / shuffled 26.13 compact / shuffled 0.84

@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="data:,">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>One draw, several chances to match</title>
+<style>
+:root{--ink:#162c38;--sea:#00695e;--line:#cedbd7;--fog:#f0f6f3;--slate:#425e6b;--gold:#884414;--muted:#596f79;--fill:#7999a1;--paper:#fffefa}
+*{box-sizing:border-box}
+body{background:var(--paper);color:var(--ink);font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;margin:0;}
+main{width:min(1050px,calc(100% - 80px));margin:auto;padding:34px 0 40px}
+header,footer,.line,.flex{display:flex;justify-content:space-between;align-items:center;gap:16px}
+header,footer{font-size:13px;letter-spacing:.03em;color:var(--slate)}
+header{padding-bottom:15px;border-bottom:1px solid var(--line)}
+footer{padding-top:18px;border-top:1px solid var(--line);margin-top:38px;flex-wrap:wrap}
+h1,h2,h3,p{margin:0}h1,h2{font-family:Georgia,"Times New Roman",serif;font-weight:400;letter-spacing:-.043em}
+h1{font-size:clamp(2.25rem,5.25vw,4.15rem);line-height:1.08;margin-top:34px}h2{font-size:clamp(1.8rem,3.7vw,2.55rem);line-height:1.12;margin-bottom:15px}
+h3{font-size:1.05rem;letter-spacing:-.018em}
+.kicker{font-size:12px;font-weight:750;letter-spacing:.14em;text-transform:uppercase;color:var(--sea)}
+.mark{width:24px;height:22px;vertical-align:-6px;margin-right:10px}
+.lead{font-size:clamp(1rem,2vw,1.19rem);max-width:815px;margin:15px 0 26px;color:var(--slate)}
+.grid{display:grid;grid-template-columns:1fr 1.66fr;gap:clamp(20px,5vw,70px)}
+.panel{border-top:3px solid var(--sea);padding:17px 0 0}
+.controls{border-color:var(--ink)}
+.control{margin:20px 0 0}
+label,.value{font-size:15px;font-weight:600}
+output, .numeral,.val{font-variant-numeric:tabular-nums;font-weight:650}
+output{color:var(--sea);font-size:16px;white-space:nowrap}
+input[type=range]{width:100%;accent-color:var(--sea);cursor:pointer;margin:4px 0 0;height:23px}
+input:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid #ba5908;outline-offset:3px}
+.actions{display:flex;flex-wrap:wrap;gap:7px;margin:18px 0 0}
+button{font:inherit;font-size:13px;font-weight:600;cursor:pointer;color:var(--sea);background:white;padding:8px 12px;border:1px solid #9fbeb5;border-radius:6px}
+button:hover{border-color:var(--sea);background:var(--fog)}
+small,.small{font-size:13px;color:var(--slate)}
+.metric{display:grid;grid-template-columns:minmax(0,1fr) max-content;gap:3px 10px;margin-top:15px;font-size:15px;align-items:center}
+.metric b{font-weight:600}
+.metric.new,.metric.new b{font-weight:750;color:var(--sea)}
+.track{grid-column:1/-1;height:10px;background:#e5edeb;border-radius:3px;overflow:hidden}
+.fill{height:100%;background:var(--fill)}
+#quantile{background:var(--sea)}#central{background:repeating-linear-gradient(120deg,#8f715b 0px,#8f715b 4px,#dacdc5 4px,#dacdc5 6px)}
+#independent{background:#9cafb2}#active{background:#79949e}#poisson{background:#496978}
+.note{margin-top:18px;padding:14px 18px;background:var(--fog);border-left:3px solid var(--sea);font-size:15px;color:var(--ink)}
+.note b{color:var(--sea)}
+#gain{font-size:1.16rem;margin-right:3px}
+.support{margin:9px 0 0}
+.explanation{margin-top:24px;padding-top:13px;border-top:1px solid var(--line);color:var(--slate);font-size:15px}
+summary{cursor:pointer;width:fit-content;color:var(--sea);font-weight:600}
+details p{margin:12px 0 0}
+.second{margin-top:45px;padding-top:26px;border-top:1px solid var(--line)}
+.second .grid{margin-top:24px}
+.second .kicker{margin-bottom:9px}
+.big{font-size:clamp(2.3rem,5.5vw,4rem);font-weight:500;color:var(--sea);line-height:1.14;letter-spacing:-.045em;font-variant-numeric:tabular-nums}
+.ruler{margin:16px 0 16px;height:16px;background:repeating-linear-gradient(120deg,#d6e3e1 0px,#d6e3e1 5px,#edf2ef 5px,#edf2ef 9px);display:flex;align-items:stretch}
+#cover{background:var(--sea)}#rest{background:#d7e6e1;flex:1}
+.legend{font-size:14px;color:var(--slate)}
+.limit{color:var(--slate);max-width:840px}
+#fraction{font-size:20px}
+@media(max-width:750px){
+  main{width:calc(100% - 38px);padding:20px 0 26px}header{gap:6px}.kicker{letter-spacing:.085em;font-size:10.5px}.mark{margin-right:5px;width:18px}header>span:last-child{font-size:11px;text-align:right}
+  .grid{grid-template-columns:1fr;gap:28px}h1{margin-top:25px}
+  .control{margin-top:13px}.metric{font-size:14px}label,.value{font-size:14px}.second{margin-top:31px}
+  .lead{margin:12px 0 22px}.panel{padding-top:13px}.actions{margin:12px 0 0}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+<header><span class="kicker"><svg class="mark" aria-hidden="true" viewBox="0 0 25 22"><path d="M1 6H24M1 16H24" stroke="#71958d"/><path d="M7 6h8" stroke="#00695e" stroke-width="3"/><circle cx="7" cy="6" r="3" fill="#00695e"/><circle cx="15" cy="6" r="3" fill="#00695e"/><circle cx="11" cy="16" r="3" fill="#a94a2c"/></svg>Coordinated sampling</span><span>Interactive research note</span></header>
+<h1>One draw, <span id="countword">four chances</span> to match.</h1>
+<p class="lead">A small model proposes a list. A larger model chooses one token. Can we get more matches by sharing randomness, while keeping both models’ probabilities exactly the same?</p>
+<div class="grid">
+<section class="panel controls" aria-labelledby="choose"><h3 id="choose">Set up a two-token example</h3>
+<p class="small support">Each token is either A or B. Duplicates are allowed.</p>
+<div class="control"><div class="line"><label for="p">Target chance of A</label><output for="p" id="pv">50%</output></div><input type="range" min="0" max="100" value="50" id="p"></div>
+<div class="control"><div class="line"><label for="q">Draft chance of A</label><output for="q" id="qv">90%</output></div><input type="range" min="0" max="100" value="90" id="q"></div>
+<div class="control"><div class="line"><label for="k">Number of drafts</label><output for="k" id="kv">4</output></div><input type="range" min="1" max="16" value="4" id="k"></div>
+<div class="actions"><button type="button" id="reset">Reset</button><button type="button" id="agree">Same model</button><button type="button" id="none">No overlap</button></div>
+</section>
+<section class="panel" aria-labelledby="scores">
+<div class="line"><h3 id="scores">Chance the target is in the list</h3><small>0–100%</small></div>
+<div id="bars"></div>
+<p class="note" aria-live="polite"><b id="gain"></b> <span id="sentence"></span></p>
+<p class="small support">The last row allows a verifier to use both distributions. The other methods can run on separate devices.</p>
+</section>
+</div>
+<details class="explanation"><summary>Where do the extra matches come from?</summary>
+<p>Imagine a separate clock for each token. The target picks whichever rings first after adjusting for its probabilities. The draft picks the first several rings after adjusting for its own probabilities. A token can ring more than once.</p>
+<p>In the shared Poisson method, a clock draws fresh waiting times after the first ring. In the quantile method, each clock reuses its initial random number to schedule every later ring. This gives a token that wins the target race a better chance of occupying a draft slot.</p>
+<p>The counts still have the multinomial distribution. If you need an ordered list of independent draws, shuffle the selected tokens uniformly with fresh randomness. For a fair coin, raw time order makes ABB impossible even though it should occur one time in eight. Emit the original target token even if the list misses.</p>
+<p>Active rows use one shared race per draft. The target follows the earliest target clock across rows. Independent sampling shares no randomness. The bars use formulas for this two-token case. They describe probabilities and can’t predict response time by themselves.</p>
+</details>
+<section class="second" aria-labelledby="guarantee">
+<div class="kicker">A separate question</div>
+<h2 id="guarantee">How much agreement can two lists guarantee?</h2>
+<p class="limit">Now both devices take the same number of draws. The vocabulary can be any size. Match copies of identical tokens, counting each copy once. AAB and ABB have two matches. The optimal expected score with both distributions equals the list size times their probability overlap.</p>
+<div class="grid">
+<div class="panel controls">
+<div class="control"><div class="line"><label for="size">Draws on each side</label><output id="sizev" for="size">16</output></div><input id="size" type="range" value="16" min="1" max="64"></div>
+<div class="control"><div class="line"><label for="mass">Minimum probability overlap</label><output id="massv" for="mass">50%</output></div><input id="mass" type="range" value="50" min="0" max="100"></div>
+<p class="small support">For each token, take its smaller probability across the two devices. Add these values to get the overlap.</p>
+</div>
+<div class="panel" aria-live="polite">
+<div class="small">Guaranteed expected matches</div>
+<div class="big" id="guaranteed"></div>
+<div class="ruler" aria-hidden="true"><span id="cover"></span><span id="rest"></span></div>
+<p class="legend" id="caption"></p><p class="note" id="worst"></p>
+</div>
+</div>
+</section>
+<footer><span>Calculated locally · No model scores or network connection required</span><span>Unreviewed draft · 22 December 2026</span></footer>
+<noscript>This example requires JavaScript to compute the results.</noscript>
+</main>
+<script id="formula">
+"use strict";
+function choose(n, r) {
+  let v = 1;
+  for (let i=1; i<=r; ++i) v = v*(n+1-i)/i;
+  return v;
+}
+function partial(z,k) {
+  let total=1, term=1;
+  for (let j=1;j<k;j++) {term*=z/j; total+=term;}
+  return total;
+}
+function rates(p,q,k) {
+  const independent = 1-p*Math.pow(1-q,k)-(1-p)*Math.pow(q,k);
+  if (p>q) {p=1-p; q=1-q;}
+  if (p===q) return [independent,1,1,1,1];
+  if (q===1) return [p,p,p,p,p];
+  if (p===0) return Array(5).fill(1-Math.pow(q,k));
+  const x=(q-p)/(1-p), d=(q-p)/(1-q);
+  let miss=0, term=1;
+  for (let j=1; j<=k; j++) {
+    term *= j*d/(k+j*d);
+    miss += choose(k-1,j-1)*Math.pow(q,k-j)*Math.pow(1-q,j-1)*term;
+  }
+  let t=0;
+  if (k>1) {
+    let hi=1;
+    while (x*hi < Math.log(partial(q*hi,k))) hi*=2;
+    for (let n=0;n<80;n++) {
+      const mid=(t+hi)/2;
+      if (x*mid>=Math.log(partial(q*mid,k))) hi=mid;
+      else t=mid;
+    }
+  }
+  let tail=0;
+  for(let j=0;j<k;j++) tail+=Math.pow(q,j)*partial(t,j+1);
+  const gamma=1-(1-p)*Math.exp(-t*(1-q)/(1-p))+(1-q)*Math.exp(-t)*tail;
+  return [independent,1-(1-p)*miss,1-(1-p)*Math.pow(x,k),gamma,1-Math.max(0,Math.pow(q,k)-p)];
+}
+function guaranteed(k,b) {
+  const v=new Float64Array(k+1);
+  for(let i=1;i<=k;i++) {
+    let diagonal=0;
+    for(let j=1;j<=k;j++) {
+      const old=v[j];
+      v[j]=(1+b*diagonal+(k-b)*(old+v[j-1]))/(2*k-b);
+      diagonal=old;
+    }
+  }
+  return b*v[k];
+}
+function fraction(k) {
+  let w=1;
+  for (let j=1; j<=k; j++) w*=(2*j-1)/(2*j);
+  return 1-w;
+}
+</script>
+<script>
+const el=id=>document.getElementById(id);
+const names=[['independent','Independent draws'],['active','Active rows'],['poisson','Shared Poisson clocks'],['quantile','Shared quantiles'],['central','Best with both distributions']];
+const pct=x=>(100*Math.max(0,Math.min(1,x))).toFixed(2)+'%';
+const words=['zero','one','two','three','four','five','six','seven','eight','nine','ten','eleven','twelve','thirteen','fourteen','fifteen','sixteen'];
+for (const [id,label] of names) {
+  const row=document.createElement('div');
+  row.className='metric'+(id==='quantile'?' new':'');
+  row.innerHTML='<span>'+label+'</span><span id="'+id+'v" class="val"></span><span class="track" aria-hidden="true"><span class="fill" style="display:block" id="'+id+'"></span></span>';
+  el("bars").append(row);
+}
+function parameter(id,unit) {
+  const s=el(id), text=s.value+unit;
+  el(id+'v').textContent=text;
+  s.setAttribute('aria-valuetext',text);
+  return +s.value;
+}
+function update() {
+  const p=parameter('p','%')/100, q=parameter('q','%')/100, k=parameter('k','');
+  el('countword').textContent=words[k]+(k===1?' chance':' chances');
+  const scores=rates(p,q,k);
+  names.forEach(([id],index)=>{
+    const value=pct(scores[index]);
+    el(id+'v').textContent=value;
+    el(id).style.width=value;
+  });
+  const gain=Math.max(0,scores[3]-scores[2]), n=Math.round(gain*10000);
+  el("gain").textContent=n>0?'+'+(gain*100).toFixed(2)+' percentage points.':(gain>1e-12?'A small difference.':'Same hit rate.');
+  el("sentence").textContent=n>0?'Shared quantiles give about '+n.toLocaleString('en-US')+' more '+(n===1?'match':'matches')+' per 10,000 predictions than shared Poisson clocks.':gain>1e-12?'Fewer than one additional match per 10,000 predictions over shared Poisson clocks.':'Shared quantiles and shared Poisson clocks agree for these settings to the displayed precision.';
+}
+function overlap(){
+  const k=parameter('size',''), m=parameter('mass','%')/100;
+  const b=k*m, g=guaranteed(k,b);
+  el('guaranteed').textContent=g.toFixed(3)+' / '+k;
+  el('cover').style.width=pct(g/k);
+  el('caption').textContent=m===0?'With zero promised overlap, the distributions could be disjoint.': 'At '+Math.round(100*m)+'% overlap this is '+pct(g/b)+' of the centralized optimum of '+b.toFixed(2)+' expected matches.';
+  el('worst').textContent='Across all positive overlaps, the best uniform guarantee for '+k+(k===1?' draw':' draws')+' per side is '+pct(fraction(k))+' of the centralized optimum.';
+}
+function setValues(p,q,k) {
+  el('p').value=p; el('q').value=q; el('k').value=k; update();
+}
+el('reset').onclick=()=>setValues(50,90,4);
+el('agree').onclick=()=>setValues(el('p').value,el('p').value,el('k').value);
+el('none').onclick=()=>setValues(0,100,el('k').value);
+for(const id of ['p','q','k']) el(id).addEventListener('input',update);
+for(const id of ['size','mass']) el(id).addEventListener('input',overlap);
+update();overlap();
+</script>
+</body></html>

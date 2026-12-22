@@ -1,0 +1,11 @@
+{'data': 'Whisper tiny.en', 'device': 'CPU', 'machine': 'arm64', 'os': 'Darwin', 'python': '3.13.7', 'torch': '2.9.1', 'intraop': 1, 'dtype': 'torch.float32', 'passes': 3, 'shape': [198, 51864]}
+50 2 batch µs 17.14 18.13 22.52 52.75 factor 0.32 paired [0.3  0.32 0.34] vs compact 0.427
+50 4 batch µs 22.05 22.64 23.88 53.03 factor 0.42 paired [0.39 0.41 0.43] vs compact 0.45
+50 8 batch µs 32.14 31.34 27.45 54.11 factor 0.58 paired [0.54 0.58 0.6 ] vs compact 0.507
+50 16 batch µs 52.54 47.72 39.99 56.41 factor 0.85 paired [0.76 0.84 0.89] vs compact 0.709
+50 32 batch µs 93.43 80.13 85.53 60.86 factor 1.32 paired [1.25 1.32 1.38] vs compact 1.405
+full 2 batch µs 4030.1 4144.71 1963.54 2034.08 factor 1.98 paired [1.92 1.99 2.05] vs compact 0.965
+full 4 batch µs 8033.27 8219.79 1980.25 2062.54 factor 3.89 paired [3.72 3.89 4.02] vs compact 0.96
+full 8 batch µs 15984.15 16050.54 2006.46 2082.88 factor 7.67 paired [7.37 7.67 7.96] vs compact 0.963
+full 16 batch µs 32025.35 32064.02 2040.4 2111.06 factor 15.17 paired [14.61 15.2  15.66] vs compact 0.967
+full 32 batch µs 63932.08 63987.02 2108.5 2149.71 factor 29.74 paired [28.32 29.76 30.91] vs compact 0.981

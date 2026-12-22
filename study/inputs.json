@@ -1,0 +1,80 @@
+{
+  "flac": [
+    "51d9d2497dc9ab71f33dfbd98cfd44419986926f08c4cb5d1c051374ca94a636",
+    "13374578350157caf8d3782d499e0d7f624bfebb8d794fb1848f29d984280e84",
+    "f1605d69fe3dc148cf8c3913aa9a13d24dfcee981893afafc97bf1ddba293c19",
+    "1f4891ec4940ebd6ebd6be4357f3929f4a7d887493024c996853bdcdf0969b80",
+    "8eb3c13df92d121ccf973cddd60d8bb040ec0d1617a9b5b202b0958ace1615f4",
+    "a96e4f43b2dc52f0277c29ad444db98befbe034a65e7f9ae864d584f656166a6",
+    "ccc86b98126709533a6dc18ada17efd82c76b31bf870a0c96e4f9b36e8b3dac6",
+    "2209fbfac7219b473c85e10596f75fd13aec30f1b0b5f2a137df4a3d1371aff8",
+    "3a985290212bde6c135e12054a4e9ed9c09507f9c52ad6d26c14b2b74653fec4",
+    "13c5f35d4b67b5d5dc40e38bb44838b4b4b17527bfc7d09543cf82fe4895c4ab",
+    "137a515d62e7dc25d69be8c8d32a0a790506f7914d531bbabab4e5f4c8aa7325",
+    "b3ea1a1d157d7a1fa10ccdb99ccca1640167eb4412a2a9a2f9b400f60fc33b83",
+    "0a3ad41170bafa88bd5b596792464398f2208d3589f525b93cd00089c84e5295",
+    "42f5f897c3336000ab1f4d36e382472265143d90a622379f7ff2ee2deba3fc5e",
+    "f69e11200b5ef35d32ae92a617f4140aac5dc5eca6ecf4ba8d3f0f6ebd3db580",
+    "2b8e531464bf6ac55dde658252b7d91d5827a577790ac4131729bacaa9d3ea7b",
+    "38a60879890a9a35a1391ed05b418345cd2abc7105faf5e504c87b231a8e201b",
+    "4a4243fb90adfd5ae5dea2e14132f0eebc191f9435aa6e9fb02b6e190752f384",
+    "7cedd676cbc3d15db2764ae3ac9f1f2ba0de45320dba731df7f1c64dbe791c83",
+    "9e13ea69086cd90a5993958ed0e1489abffae39667c7f6aa43d909e0ae838fe0",
+    "288aa732d08a6edd133134570f6f4715dfea4b581f805269ffff6c352b95c7fc",
+    "563f3eb58f6eec7709de8505d3d78826dc0fb2a59476bf75b03bca4371e55151",
+    "c5ee7dfcd3406fe493e9e3bc7d573f8078c8c0dd436da55aedf589ee9cec9e46",
+    "3c1b4589376a251d696ea87bbd38500251b26dab686a06fea4ae76ad47d2ad72",
+    "97c7c816cdafbb260bc6c1424742762d17318fa12c99bf51721383944c8bfbdb",
+    "f2062aeb4f7087cc949c9d47c269584df790f71e0e61a5e2f05da37938bf7672",
+    "701677f49c269adb7a731384d59f25a09ca4eb840bb51ee09ed52ed9d6357d7f",
+    "54752ed1c042b757577da98d791d12e22bc43ab7221555340cc3c2c90437ab6c",
+    "d38d6d256058168a5cd43a1cf2a76f94cd26309b317be10f3cf83bd93110b7ce",
+    "64455b18f2139c1a80ef0a8f9065937d86f67ddc152581f99eb4572a67856e91",
+    "d280dcd2565a597c55f6f3aa46f5f087fd2e23ee5ab8ddac8bf04f216151ba8b",
+    "bbb9b3024b44ee1d855d5c7cf03c02b8f11e6c80ccf52e98dab3b952d3eae2bc",
+    "2e635bb1ac507565260d415ff0475a156cdc99633a8aa69a7bfee496651286a3"
+  ],
+  "whisper": {
+    "q": {
+      "model.bin": "ff8417bb34555fa6c9aafcc34ccba43a64aab18ccccb51d341a86a12569a9a65",
+      "vocabulary.json": "4dadfee7c4a871665f65c06037f5f5ec893fb2d7f5eb4cf11063618e31dbe11a",
+      "config.json": "045f0710121846386cc5b2fee964dcf817a517319e498a09da23e6ccd6131ec7",
+      "tokenizer.json": "5eb60cec1e77aeeb6869a2bb5a8e01a84c3fe5d072d75369343021fe6f5310d0",
+      "preprocessor_config.json": "9b5cd03a36fbb8a627c64d98a5b5b126ead95a77720723944487311f0110b666"
+    },
+    "p": {
+      "model.bin": "62b2a45b05ee59acb4a5341b33ee35e041395d378d418a18acfe4c9e768ee37a",
+      "config.json": "666a9605530ac1f61fa8177f3702b4dacec9966749e42610839fcc32661d5fae",
+      "tokenizer.json": "929c5252409436dce1b38a75d1abbcb5e132d170d8e324e4e04ed915fa2d22df",
+      "vocabulary.txt": "ff77588746d3a2595d32ab5b69ffd7b95ce2441ac57533cb66fc3eb575a115cf"
+    }
+  },
+  "scores": {
+    "q_logits": "bd97b3ac8c2b2d82ae96fca4e37d0a208fa91789579c0c422d56829b70c3da03",
+    "p_logits": "f47daa743f52b37f90edac382d2a837380a8d1372d84d77637f7b3992ed3f69e"
+  },
+  "qwen": {
+    "0.6B": "c1899de289a04d12100db370d81485cdf75e47ca",
+    "4B": "1cfa9a7208912126459214e8b04321603b3df60c"
+  },
+  "datasets": {
+    "HuggingFaceH4/mt_bench_prompts": {
+      "config": "default",
+      "count": 80,
+      "revision": "e3a795c5e9a82ee40611c416b8a7786c73198991",
+      "split": "train"
+    },
+    "openai/gsm8k": {
+      "config": "main",
+      "count": 100,
+      "revision": "740312add88f781978c0658806c59bc2815b9866",
+      "split": "test"
+    },
+    "openai/openai_humaneval": {
+      "config": "openai_humaneval",
+      "count": 164,
+      "revision": "7dce6050a7d6d172f3cc5c32aa97f52fa1a2e544",
+      "split": "test"
+    }
+  }
+}

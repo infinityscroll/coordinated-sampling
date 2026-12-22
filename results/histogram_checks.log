@@ -1,0 +1,8 @@
+fully expanded race matches 4200
+16 512 CDFs valid, exchanges mean/max 0.306640625 2
+256 512 CDFs valid, exchanges mean/max 0.498046875 2
+4096 512 CDFs valid, exchanges mean/max 0.84765625 4
+65536 512 CDFs valid, exchanges mean/max 1.046875 4
+1000000 512 CDFs valid, exchanges mean/max 1.138671875 5
+100000000 512 CDFs valid, exchanges mean/max 1.298828125 5
+10000000000 512 CDFs valid, exchanges mean/max 1.353515625 5
